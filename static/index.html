@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web File Sharing Server</title>
+    <style>
+        input {
+            width: 250px;
+        }
+        /* General Styles */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #E0DAD7; /* Light beige */
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            color: #3E322C; /* Dark brown for contrast */
+        }
+
+        /* Headers */
+        h1 {
+            background-color: #DDD9D7; /* Soft warm gray */
+            color: #3E322C;
+            padding: 20px;
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: bold;
+            border-bottom: 4px solid #A78C7B; /* Medium brown */
+        }
+
+        h2 {
+            color: #8B7765; /* Muted warm brown */
+            font-size: 1.8em;
+            margin-top: 10px;
+        }
+
+        /* Containers */
+        .container {
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+            background: #D0C2B7; /* Lightest beige */
+            border-radius: 15px;
+            box-shadow: 0px 0px 10px rgba(100, 100, 100, 0.2);
+        }
+
+        /* Forms */
+        form, .section {
+            background: #B09584; /* Mid-tone brown */
+            padding: 20px;
+            margin: 20px auto;
+            width: 40%;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(100, 100, 100, 0.2);
+        }
+
+        input, button {
+            width: calc(100% - 22px);
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #8B7765;
+            border-radius: 5px;
+            background: #E8DFD8; /* Light beige */
+            color: #3E322C;
+            font-size: 1em;
+            text-align: center;
+        }
+
+        input::placeholder {
+            color: rgba(62, 50, 44, 0.5);
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #A78C7B;
+            color: #3E322C;
+        }
+
+        /* File Section */
+        #fileSection, #uploadSection, #downloadSection, #deleteSection, #logoutSection {
+            max-width: 700px;
+            margin: 20px auto;
+            background: #D0C2B7;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0px 0px 12px rgba(100, 100, 100, 0.2);
+        }
+
+        /* File List Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: #E8DFD8;
+        }
+
+        table, th, td {
+            border: 1px solid rgba(100, 100, 100, 0.2);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            color: #3E322C;
+            
+        }
+
+        th {
+            background: #A78C7B; /* Mid brown */
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Action Buttons */
+        .actionButtons {
+            display: flex;
+            justify-content: space-evenly;
+            align-items: center;
+        }
+
+        .actionDownloadButton, .actionDeleteButton {
+            border: none;
+            padding: 8px 14px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        .actionDownloadButton {
+            background: #28a745;
+            color: white;
+        }
+
+        .actionDeleteButton {
+            background: #dc3545;
+            color: white;
+        }
+
+        .actionDownloadButton:hover {
+            background: #1f8f3b;
+        }
+
+        .actionDeleteButton:hover {
+            background: #b02a37;
+        }    
+
+        #statsSection {
+            max-width: 700px;
+            margin: 20px auto;
+            background: #D0C2B7; /* Lightest beige */
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0px 0px 12px rgba(100, 100, 100, 0.2);
+        }
+
+        #statsButton {
+            width: calc(100% - 22px);
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #8B7765;
+            border-radius: 5px;
+            background: #28a745; /* Green for stats */
+            color: white;
+            font-size: 1em;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #statsButton:hover {
+            background: #1f8f3b; /* Darker green on hover */
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Welcome to TreeOne File Sharing</h1>
+
+    <div id="loginSection">
+        <h2>Login</h2>
+        <form id="loginForm">
+            <input type="text" id="username" placeholder="Enter your username" required>
+            <button type="submit">Login</button>
+        </form>
+    </div>
+
+    <div id="fileSection" style="display: none;">
+        <h2>File Operations</h2>
+        <button id="refreshFiles">Refresh File List</button>
+        <h3>File List</h3>
+        <div id="fileListTable">No files available</div>
+    </div>
+
+    <div id="uploadSection" style="display: none;">
+        <h2>Upload File</h2>
+        <input type="file" id="uploadFile">
+        <button id="uploadButton">Upload</button>
+    </div>
+
+    <div id="downloadSection" style="display: none;">
+        <h2>Download File</h2>
+        <input type="text" id="filenameDownload" placeholder="Enter filename">
+        <button id="downloadButton">Download</button>
+    </div>
+
+    <div id="deleteSection" style="display: none;">
+        <h2>Delete File</h2>
+        <input type="text" id="filenameDelete" placeholder="Enter filename">
+        <button id="deleteButton">Delete</button>
+    </div>
+
+    <div id="logoutSection" style="display: none;">
+        <h2>Logout</h2>
+        <button id="logoutButton">Logout</button>
+    </div>
+
+    <div id="statsSection" style="display: none;">
+        <h2>Download Statistics</h2>
+        <button id="statsButton">Get Stats</button>
+        <div id="statsOutput">Press the button to fetch stats.</div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const loginForm = document.getElementById("loginForm");
+            const loginSection = document.getElementById("loginSection");
+            const fileSection = document.getElementById("fileSection");
+            const uploadSection = document.getElementById("uploadSection");
+            const downloadSection = document.getElementById("downloadSection");
+            const deleteSection = document.getElementById("deleteSection");
+            const logoutSection = document.getElementById("logoutSection");
+            const statsSection = document.getElementById("statsSection");
+            const fileListDiv = document.getElementById("fileList");
+            const uploadButton = document.getElementById("uploadButton");
+            const downloadButton = document.getElementById("downloadButton");
+            const deleteButton = document.getElementById("deleteButton");
+            const refreshButton = document.getElementById("refreshFiles");
+            const logoutButton = document.getElementById("logoutButton");
+            const actionDownloadButton = document.getElementById("actionDownloadButton");
+            const actionDeleteButton = document.getElementById("actionDeleteButton");
+            const fileListTable = document.getElementById("fileListTable");
+            const statsButton = document.getElementById("statsButton");
+
+            checkSession();
+
+            loginForm.addEventListener("submit", function (event) {
+                event.preventDefault();
+                const username = document.getElementById("username").value;
+                login(username);
+            });
+
+            uploadButton.addEventListener("click", function () {
+                uploadFile();
+            });
+
+            downloadButton.addEventListener("click", function () {
+                downloadFile();
+                checkStats();
+            });
+
+            deleteButton.addEventListener("click", function () {
+                deleteFile();
+            });
+
+            refreshButton.addEventListener("click", function () {
+                fetchFileList();
+            });
+
+            logoutButton.addEventListener("click", function () {
+                logout();
+            });
+
+            statsButton.addEventListener("click", function () {
+                checkStats();
+            });
+
+            function checkSession() {
+                const xhr = new XMLHttpRequest();
+                xhr.open("GET", "/api/check-session", true);
+                xhr.withCredentials = true; // Ensure the cookie is sent
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState === 4) {
+                        if (xhr.status === 200) {
+                            console.log("Session is valid, staying logged in.");
+                            loginSection.style.display = "none";
+                            fileSection.style.display = "block";
+                            uploadSection.style.display = "block";
+                            downloadSection.style.display = "block";
+                            deleteSection.style.display = "block";
+                            logoutSection.style.display = "block";
+                            statsSection.style.display = "block";
+                            fetchFileList();
+                        } else {
+                            console.log("Session is invalid, showing login page.");
+                            loginSection.style.display = "block";
+                        }
+                    }
+                };
+                xhr.send();
+            }
+
+            function logout() {
+                const xhr = new XMLHttpRequest();
+                xhr.open("DELETE", "/api/login", true);
+                xhr.withCredentials = true; // Ensure cookies are sent
+
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState === 4) {
+                        if (xhr.status === 200) {
+                            console.log("Successfully logged out.");
+
+                            // Hide all sections except login
+                            loginSection.style.display = "block";
+                            fileSection.style.display = "none";
+                            uploadSection.style.display = "none";
+                            downloadSection.style.display = "none";
+                            deleteSection.style.display = "none";
+                            logoutSection.style.display = "none";
+                            statsSection.style.display = "none";
+
+                            alert("Successfully Logged Out!");
+                        }
+                    }
+                };
+                xhr.send();
+            }
+
+            function login(username) {
+                const xhr = new XMLHttpRequest();
+                xhr.open("POST", "/api/login", true);
+                xhr.setRequestHeader("Content-Type", "text/plain");
+                xhr.withCredentials = true;
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState === 4) {
+                        if (xhr.status === 200) {
+                            alert("Logged in successfully!");
+
+                            loginSection.style.display = "none";
+                            fileSection.style.display = "block";
+                            uploadSection.style.display = "block";
+                            downloadSection.style.display = "block";
+                            deleteSection.style.display = "block";
+                            logoutSection.style.display = "block";
+                            statsSection.style.display = "block";
+
+                            fetchFileList();
+                        } else {
+                            alert("Login failed!");
+                        }
+                    }
+                };
+                xhr.send(username);
+            }
+
+            // function uploadFile() {
+            //     const fileInput = document.getElementById("uploadFile");
+            //     if (fileInput.files.length === 0) {
+            //         alert("Please select a file!");
+            //         return;
+            //     }
+            //     const file = fileInput.files[0];
+            //     const xhr = new XMLHttpRequest();
+            //     xhr.open("POST", `/api/push?file=${encodeURIComponent(file.name)}`, true);
+            //     xhr.withCredentials = true;
+            //     xhr.onreadystatechange = function () {
+            //         if (xhr.readyState === 4) {
+            //             alert(xhr.status === 200 ? "File uploaded successfully!" : "Upload failed.");
+            //             fetchFileList();
+            //         }
+            //     };
+            //     xhr.send();
+            // }
+
+            function uploadFile() {
+                const fileInput = document.getElementById("uploadFile");
+                if (fileInput.files.length === 0) {
+                    alert("Please select a file!");
+                    return;
+                }
+                const file = fileInput.files[0];
+
+                // Create a FormData object and append the file.
+                const formData = new FormData();
+                formData.append("file", file);
+
+                const xhr = new XMLHttpRequest();
+                // The filename is passed as a query parameter.
+                xhr.open("POST", `/api/push?file=${encodeURIComponent(file.name)}`, true);
+                xhr.withCredentials = true;
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState === 4) {
+                        alert(xhr.status === 200 ? "File uploaded successfully!" : "Upload failed.");
+                        fetchFileList();
+                    }
+                };
+                xhr.send(formData);  // Now sends the file data.
+            }
+
+            function deleteFile(filename = null) {
+                if (!filename) {
+                    filename = document.getElementById("filenameDelete").value.trim(); // Get from input field
+                }
+
+                if (!filename) {
+                    alert("Please enter a filename.");
+                    return;
+                }
+
+                const xhr = new XMLHttpRequest();
+                xhr.open("DELETE", `/api/delete?file=${encodeURIComponent(filename)}`, true);
+                xhr.withCredentials = true;
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState === 4) {
+                        // alert(xhr.status === 200 ? "File deleted successfully!" : "Deletion failed.");
+                        fetchFileList();
+                    }
+                };
+                xhr.send();
+            }
+
+            function downloadFile(filename) {
+                if (!filename) {
+                    filename = document.getElementById("filenameDownload").value.trim();
+                }
+
+                if (!filename) {
+                    alert("Please enter a filename.");
+                    return;
+                }
+
+                const xhr = new XMLHttpRequest();
+                xhr.open("GET", `/api/get?file=${encodeURIComponent(filename)}`, true);
+                xhr.withCredentials = true;
+                xhr.responseType = "blob"; // Receive binary data
+
+                xhr.onload = function () {
+                    if (xhr.status === 200) {
+                        const blob = xhr.response;
+                        const url = URL.createObjectURL(blob);
+
+                        // Create a hidden link and trigger the download
+                        const link = document.createElement("a");
+                        link.href = url;
+                        link.download = filename;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        URL.revokeObjectURL(url); // Free memory
+                    } else {
+                        alert("Download failed. File may not exist.");
+                    }
+                };
+
+                xhr.send();
+            }
+
+            function fetchFileList() {
+                const xhr = new XMLHttpRequest();
+                xhr.open("GET", "/api/list", true);
+                xhr.withCredentials = true;
+
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState === 4) {
+                        if (xhr.status === 200) {
+                            try {
+                                const response = JSON.parse(xhr.responseText); // Parse JSON response
+                                
+                                if (Object.keys(response).length > 0) {
+                                    fileListTable.innerHTML = `
+                                        <table border="1">
+                                            <tr>
+                                                <th>Filename</th>
+                                                <th>Owner</th>
+                                                <th>Size (KB)</th>
+                                                <th>Timestamp</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                            ${Object.entries(response).map(([filename, metadata]) => `
+                                                <tr>
+                                                    <td>${filename}</td>
+                                                    <td>${metadata.owner !== null ? metadata.owner : 'Unknown'}</td>
+                                                    <td>${metadata.size ? (metadata.size / 1024).toFixed(2) : 'N/A'}</td>
+                                                    <td>${metadata.timestamp ? metadata.timestamp : 'No Timestamp'}</td>
+                                                    <td>
+                                                        <button class="actionDownloadButton" data-filename="${filename}">Download</button>
+                                                        <button class="actionDeleteButton" data-filename="${filename}">Delete</button>
+                                                    </td>
+                                                </tr>
+                                            `).join('')}
+                                        </table>
+                                    `;
+                                } else {
+                                    fileListTable.innerHTML = "No files available";
+                                }
+                            } catch (e) {
+                                fileListTable.innerHTML = "Error loading files.";
+                            }
+                        } else {
+                            fileListTable.innerHTML = "Failed to load files.";
+                        }
+                    }
+                };
+                xhr.send();
+            }
+
+            fileListTable.addEventListener("click", function (event) {
+                if (event.target.classList.contains("actionDownloadButton")) {
+                    const filename = event.target.getAttribute("data-filename");
+                    downloadFile(filename);
+                }
+
+                if (event.target.classList.contains("actionDeleteButton")) {
+                    const filename = event.target.getAttribute("data-filename");
+                    deleteFile(filename);
+                }
+            });
+   
+            function checkStats() {
+                const xhr = new XMLHttpRequest();
+                xhr.open("GET", "/api/stats", true);
+                xhr.withCredentials = true;
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState === 4 && xhr.status === 200) {
+                        try {
+                            const stats = JSON.parse(xhr.responseText);
+
+                            // Check if stats object is not empty
+                            if (Object.keys(stats).length === 0) {
+                                document.getElementById("statsOutput").innerHTML = "<p>No statistics available.</p>";
+                                return;
+                            }
+
+                            // Create the table structure
+                            let tableHTML = `
+                                <table border="1" style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                                    <tr>
+                                        <th>Filename</th>
+                                        <th>Download Count</th>
+                                        <th>Total Time (s)</th>
+                                        <th>Avg. Time (s)</th>
+                                    </tr>`;
+
+                            // Populate table with stats
+                            for (const [filename, data] of Object.entries(stats)) {
+                                tableHTML += `
+                                    <tr>
+                                        <td>${filename}</td>
+                                        <td>${data.count}</td>
+                                        <td>${data.total_time.toFixed(5)}</td>
+                                        <td>${data.avg_time.toFixed(5)}</td>
+                                    </tr>`;
+                            }
+
+                            tableHTML += "</table>";
+
+                            // Update the statsOutput div with the generated table
+                            document.getElementById("statsOutput").innerHTML = tableHTML;
+                        } catch (e) {
+                            document.getElementById("statsOutput").innerHTML = "<p>Error loading statistics.</p>";
+                        }
+                    }
+                };
+                xhr.send();
+            }
+
+        });
+    </script>
+</body>
+</html>
